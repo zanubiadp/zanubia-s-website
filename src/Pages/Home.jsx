@@ -1,9 +1,9 @@
 import Button from "../Components/Button";
 import Section from "../Components/Section";
-import welcomeVideo from "../assets/Zanubia.mp4";
-import projectsVideo from "../assets/dancing_robot.mp4";
-import experienceVideo from "../assets/travel.mp4";
-import cvVideo from "../assets/bubbles.mp4";
+import welcomeVideo from "../../public/videos/Zanubia.mp4";
+import projectsVideo from "../../public/videos/dancing_robot.mp4";
+import experienceVideo from "../../public/videos/travel.mp4";
+import cvVideo from "../../public/videos/bubbles.mp4";
 import { Link } from "react-router-dom";
 
 export function Home() {
