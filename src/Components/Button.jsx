@@ -1,9 +1,15 @@
-import PropTypes from "prop-types";
+import PropTypes from 'prop-types';
 
-function Button(props) {
+/**
+ * Apple-style pill button.
+ * variant: 'ghost-light' (white border, for dark bgs — default)
+ *          'ghost-dark'  (black border, for light bgs)
+ */
+export default function Button({ text = 'Click Me', link = '', variant = 'ghost-light' }) {
+  const cls = variant === 'ghost-dark' ? 'apple-cta-dark' : 'apple-cta';
   return (
-    <a href={props.link} target="_blank" rel="noopener noreferrer">
-      <button className="custom-button">{props.text}</button>
+    <a href={link} target="_blank" rel="noopener noreferrer" className={cls}>
+      {text}
     </a>
   );
 }
@@ -11,11 +17,6 @@ function Button(props) {
 Button.propTypes = {
   text: PropTypes.string,
   link: PropTypes.string,
+  variant: PropTypes.oneOf(['ghost-light', 'ghost-dark']),
 };
 
-Button.defaultProps = {
-  text: "Click Me",
-  link: "",
-};
-
-export default Button;

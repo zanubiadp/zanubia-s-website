@@ -1,99 +1,163 @@
-import Button from "../Components/Button";
-import Section from "../Components/Section";
-import welcomeVideo from "../../public/videos/Zanubia.mp4";
-import projectsVideo from "../../public/videos/dancing_robot.mp4";
-import experienceVideo from "../../public/videos/travel.mp4";
-import cvVideo from "../../public/videos/bubbles.mp4";
-import { Link } from "react-router-dom";
+import Section from '../Components/Section';
+import BlogCard from '../Components/BlogCard';
+import Button from '../Components/Button';
+import { blogPosts } from '../data/blogPosts';
+
+const welcomeVideo = '/videos/Zanubia.mp4';
+const experienceVideo = '/videos/travel.mp4';
+const projectsVideo = '/videos/dancing_robot.mp4';
+const cvVideo = '/videos/bubbles.mp4';
 
 export function Home() {
   return (
-    <div className="min-h-screen w-full bg-gray-50 text-gray-900">
-      {/* Welcome Section */}
+    <div style={{ background: '#000', color: '#f5f5f7' }}>
+
+      {/* ── Welcome ─────────────────────────────────────── */}
       <Section
         title="Welcome to my website"
-        button_text="Learn More"
-        button_to="/welcome"
-        text_pos="right"
+        subtitle="Engineer, thinker, builder."
+        cta_text="My experience"
+        cta_to="/experience"
+        text_pos="center"
         bg_type="video"
-        //bg_image="https://images.unsplash.com/photo-1506744038136-46273834b3fb?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80"
-        //bg_video="https://www.w3schools.com/html/mov_bbb.mp4"
         bg_video={welcomeVideo}
       />
 
-      {/* Experience Section */}
+      {/* ── Experience ──────────────────────────────────── */}
       <Section
-        title="My education and working experience"
-        button_text="See Details"
-        button_to="/experience"
+        title="Education & working experience"
+        subtitle="From classrooms to industry — building the skills that matter."
+        cta_text="Explore my CV"
+        cta_to="/experience"
         text_pos="left"
         bg_type="video"
         bg_video={experienceVideo}
-        credits="Video Credits: invisiblepower from Pixabay"
+        credits="Video: invisiblepower · Pixabay"
       />
 
-      {/* Projects Section */}
+      {/* ── Projects ────────────────────────────────────── */}
       <Section
         title="Projects"
-        button_text="Come Explore"
-        button_to="/projects"
+        subtitle="Things I built to understand how things work."
+        cta_text="Come explore"
+        cta_to="/projects"
         text_pos="right"
         bg_type="video"
         bg_video={projectsVideo}
-        credits="Video Credits: AdisResic from Pixabay"
+        credits="Video: AdisResic · Pixabay"
       />
 
-      {/* Blog/Notes Section */}
+      {/* ── Blog — light section, horizontal scroll ──────── */}
       <section
-        className=" px-6 aspect-[16/9.2] w-full flex flex-col justify-center"
         id="blog"
+        style={{
+          background: '#f5f5f7',
+          minHeight: '100vh',
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'center',
+          paddingTop: 'clamp(5rem, 10vw, 8rem)',
+          paddingBottom: 'clamp(4rem, 8vw, 7rem)',
+        }}
       >
-        <h2
-          className="text-3xl font-semibold mb-4"
-          style={{ fontSize: "clamp(1rem, 4.5vw, 5rem)" }}
+        {/* Heading */}
+        <div
+          style={{
+            padding: '0 clamp(1.5rem, 5vw, 6rem)',
+            marginBottom: '3rem',
+          }}
         >
-          Blog / Notes
-        </h2>
-        <p className="text-gray-700">
-          Coming soon — I’ll post notes, thoughts, and reflections on control
-          theory, robotics, and physics here.
-        </p>
+          <p
+            style={{
+              fontSize: '0.8125rem',
+              color: '#6e6e73',
+              textTransform: 'uppercase',
+              letterSpacing: '0.06em',
+              marginBottom: '0.625rem',
+            }}
+          >
+            Latest Posts
+          </p>
+          <h2
+            style={{
+              fontSize: 'clamp(2rem, 5vw, 4rem)',
+              fontWeight: 700,
+              color: '#1d1d1f',
+              letterSpacing: '-0.022em',
+              lineHeight: 1.1,
+            }}
+          >
+            Blog & Notes
+          </h2>
+          <p
+            style={{
+              fontSize: '1.0625rem',
+              color: '#6e6e73',
+              marginTop: '0.875rem',
+              maxWidth: '40ch',
+              lineHeight: 1.55,
+            }}
+          >
+            Thoughts on control theory, robotics, and the physics behind it all.
+          </p>
+        </div>
+
+        {/* Horizontal scroll cards */}
+        <div
+          className="no-scrollbar"
+          style={{
+            display: 'flex',
+            gap: '1.25rem',
+            overflowX: 'auto',
+            padding: '0.5rem clamp(1.5rem, 5vw, 6rem) 1rem',
+            scrollSnapType: 'x mandatory',
+            WebkitOverflowScrolling: 'touch',
+          }}
+        >
+          {blogPosts.map((post) => (
+            <BlogCard key={post.slug} {...post} />
+          ))}
+        </div>
       </section>
 
-      {/* Chat with my CV */}
+      {/* ── Chat with my CV ──────────────────────────────── */}
       <Section
         title="In a hurry?"
-        button_text="Chat with my CV"
-        button_link="https://www.chatbase.co/chatbot-iframe/1g9ZBk-Btl6Y7L0X4Pfbd"
+        subtitle="Chat with an AI version of my CV and get answers instantly."
+        cta_text="Chat with my CV"
+        cta_href="https://www.chatbase.co/chatbot-iframe/1g9ZBk-Btl6Y7L0X4Pfbd"
         text_pos="center"
         bg_type="video"
         bg_video={cvVideo}
-        credits="Video Credits: Relaxing_Guru from Pixabay"
+        credits="Video: Relaxing_Guru · Pixabay"
       />
 
-      {/* Contact Section */}
-      <section
-        className="bg-gray-900 text-gray-100 px-6 aspect-[16/9.2] w-full flex flex-col justify-center"
-        id="contact"
-      >
-        <h2
-          className="text-6xl font-semibold text-center mb-6"
-          style={{ fontSize: "clamp(1rem, 4.5vw, 5rem)" }}
-        >
-          Get in Touch
-        </h2>
+      {/* ── Contact — dark color section with sticky scroll ─ */}
+      <Section
+        title="Get in touch"
+        subtitle="Feel free to reach out if you'd like to collaborate or just say hi."
+        text_pos="center"
+        bg_type="color"
+        bg_color="#1d1d1f"
+      />
 
-        <p className="text-center mb-6">
-          Feel free to reach out if you’d like to collaborate or just say hi ✨
-        </p>
-        <div className="flex justify-center gap-6">
-          <Button text="Send me an Email" link="mailto:zanubiadp@gmail.com" />
-          <Button
-            text="Connect on LinkedIn"
-            link="https://www.linkedin.com/in/zanubia-de-pasquale/"
-          />
-        </div>
-      </section>
+      {/* Contact buttons sit below the sticky scroll area */}
+      <div
+        style={{
+          background: '#1d1d1f',
+          display: 'flex',
+          justifyContent: 'center',
+          gap: '1.25rem',
+          flexWrap: 'wrap',
+          padding: '3rem 1.5rem 5rem',
+        }}
+      >
+        <Button text="Send me an email" link="mailto:zanubiadp@gmail.com" />
+        <Button
+          text="Connect on LinkedIn"
+          link="https://www.linkedin.com/in/zanubia-de-pasquale/"
+        />
+      </div>
     </div>
   );
 }
