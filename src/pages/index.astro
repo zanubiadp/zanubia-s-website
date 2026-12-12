@@ -1,0 +1,119 @@
+---
+import Base from '../layouts/Base.astro';
+import StickySection from '../components/StickySection.astro';
+import PostCard from '../components/PostCard.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import KnowledgeGraph from '../components/islands/KnowledgeGraph.jsx';
+import { site } from '../data/site';
+import { getPosts, getProjects } from '../data/content';
+import { buildGraph } from '../data/graph';
+
+const posts = (await getPosts()).slice(0, 8);
+const projects = await getProjects();
+const featured = (projects.filter((p) => p.data.featured).length ? projects.filter((p) => p.data.featured) : projects).slice(0, 3);
+const graph = await buildGraph();
+---
+<Base hero="media">
+  <StickySection
+    heading="h1"
+    title={`Hi, I'm ${site.name}.`}
+    subtitle={site.tagline}
+    ctaText="Get to know me"
+    ctaHref="/about/"
+    video="/videos/welcome.mp4"
+  />
+
+  <!-- The map: interests, projects and posts as one connected graph -->
+  <section class="band" id="map">
+    <div class="container">
+      <p class="eyebrow">The map</p>
+      <h2 class="h2">What I'm exploring</h2>
+      <p class="lead">Everything here is connected. Each project and post hangs off the ideas it explores.</p>
+      <div class="graph">
+        <KnowledgeGraph client:visible nodes={graph.nodes} links={graph.links} />
+      </div>
+    </div>
+  </section>
+
+  <StickySection
+    title="Experience"
+    subtitle="From classrooms to industry, building the skills that matter."
+    ctaText="See my path"
+    ctaHref="/experience/"
+    align="left"
+    video="/videos/travel.mp4"
+    credits="Video: invisiblepower · Pixabay"
+    gradient="radial-gradient(120% 90% at 80% 20%, #0f4d4a 0%, #071615 55%, #000 100%)"
+  />
+
+  <section class="band band-alt">
+    <div class="container">
+      <div class="row">
+        <div>
+          <p class="eyebrow">Projects</p>
+          <h2 class="h2">Things I build</h2>
+          <p class="lead">To understand how things work, and to find out what I want to do next.</p>
+        </div>
+        <a class="btn btn-ghost" href="/projects/">All projects</a>
+      </div>
+      {featured.length ? (
+        <div class="grid spaced">{featured.map((p) => <ProjectCard project={p} />)}</div>
+      ) : (
+        <p class="empty spaced">First projects coming soon.</p>
+      )}
+    </div>
+  </section>
+
+  <section class="band" id="blog">
+    <div class="container">
+      <div class="row">
+        <div>
+          <p class="eyebrow">Latest posts</p>
+          <h2 class="h2">Blog &amp; notes</h2>
+          <p class="lead">Robotics, graphs, space, and whatever I'm learning right now.</p>
+        </div>
+        <a class="btn btn-ghost" href="/blog/">All posts</a>
+      </div>
+    </div>
+    {posts.length ? (
+      <div class="scroller no-scrollbar spaced">{posts.map((p) => <PostCard post={p} compact />)}</div>
+    ) : (
+      <div class="container"><p class="empty spaced">First posts coming soon.</p></div>
+    )}
+  </section>
+
+  {site.cvChatUrl && (
+    <StickySection
+      title="In a hurry?"
+      subtitle="Chat with an AI version of my CV and get answers instantly."
+      ctaText="Chat with my CV"
+      ctaHref={site.cvChatUrl}
+      video="/videos/bubbles.mp4"
+      credits="Video: Relaxing_Guru · Pixabay"
+      gradient="radial-gradient(120% 90% at 50% 0%, #3b2a6b 0%, #0d0a17 55%, #000 100%)"
+    />
+  )}
+
+  <section class="band contact">
+    <div class="container center">
+      <h2 class="h2">Get in touch</h2>
+      <p class="lead">Happy to talk about projects, collaborations, or just say hi.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href={`mailto:${site.email}`}>Send me an email</a>
+        <a class="btn btn-ghost" href={site.links.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .graph { margin-top: 2.5rem; border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1rem 1.25rem; background: var(--bg-alt); }
+  .row { display: flex; justify-content: space-between; align-items: flex-end; gap: 1.5rem; flex-wrap: wrap; }
+  .spaced { margin-top: 2.5rem; }
+  .scroller {
+    display: flex; gap: 1.25rem; overflow-x: auto; scroll-snap-type: x mandatory;
+    padding: 0.5rem max(var(--pad-x), calc((100vw - var(--max)) / 2 + var(--pad-x))) 1rem;
+  }
+  .center { text-align: center; display: flex; flex-direction: column; align-items: center; }
+  .actions { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; margin-top: 2.25rem; }
+</style>

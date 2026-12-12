@@ -1,0 +1,27 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getPosts, slugify } from '../../data/content';
+const posts = await getPosts();
+const topics = [...new Set(posts.flatMap((p) => p.data.topics))].sort();
+---
+<Base title="Blog" description="Notes on robotics, graphs, space and whatever I'm learning.">
+  <PageHero eyebrow="Blog" title="Blog & notes" lead="Robotics, graphs, space, and whatever I'm learning right now.">
+    {topics.length > 0 && (
+      <div class="pills topics">
+        <a class="pill active" href="/blog/">All</a>
+        {topics.map((t) => <a class="pill" href={`/blog/topic/${slugify(t)}/`}>{t}</a>)}
+      </div>
+    )}
+  </PageHero>
+  <section class="band band-alt">
+    <div class="container">
+      {posts.length ? <div class="grid">{posts.map((p) => <PostCard post={p} />)}</div> : <p class="empty">First posts coming soon.</p>}
+    </div>
+  </section>
+</Base>
+<style>
+  .topics { margin-top: 2rem; }
+  .active { background: var(--text); color: var(--bg); }
+</style>

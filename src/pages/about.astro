@@ -1,0 +1,59 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import { site } from '../data/site';
+import { getMoments, formatDate } from '../data/content';
+import { render } from 'astro:content';
+
+const moments = await getMoments();
+const rendered = await Promise.all(moments.map(async (m) => ({ m, Content: (await render(m)).Content })));
+---
+<Base title="About" description={`Who ${site.name} is, beyond the CV.`}>
+  <PageHero eyebrow="About" title="Hi, I'm Zanubia." lead="Placeholder. A few lines on who you are, what drives you, and what you're figuring out right now." />
+
+  <section class="band band-alt">
+    <div class="container two-col">
+      <div>
+        <h2 class="h3">A bit about me</h2>
+        <p class="body">Placeholder. Where you grew up, what got you into engineering, what you do when you're not working. This page is the "social media without the noise" part of the site: personal, but on your terms.</p>
+        <div class="pills interests">{site.interests.map((i) => <span class="pill">{i}</span>)}</div>
+      </div>
+      <div class="photo" aria-label="Photo placeholder">Your photo</div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="container">
+      <p class="eyebrow">Moments</p>
+      <h2 class="h3">Life updates</h2>
+      <p class="lead">Moves, milestones, trips and small wins. No likes, no comments.</p>
+      {rendered.length ? (
+        <ol class="feed">
+          {rendered.map(({ m, Content }) => (
+            <li class="moment">
+              <div class="meta"><time datetime={m.data.date.toISOString()}>{formatDate(m.data.date)}</time>{m.data.place && <span> · {m.data.place}</span>}</div>
+              <h3>{m.data.title}</h3>
+              {m.data.image && <img src={m.data.image} alt="" loading="lazy" />}
+              <div class="prose-sm"><Content /></div>
+            </li>
+          ))}
+        </ol>
+      ) : <p class="empty">Nothing here yet.</p>}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .two-col { display: grid; grid-template-columns: 1.4fr 1fr; gap: clamp(2rem, 5vw, 5rem); align-items: center; }
+  .body { color: var(--text-2); line-height: 1.7; margin-top: 1rem; max-width: 55ch; font-size: 1.0625rem; }
+  .interests { margin-top: 1.5rem; }
+  .photo { aspect-ratio: 4/5; border-radius: var(--radius); background: var(--surface); border: 1px dashed var(--border); display: grid; place-items: center; color: var(--text-3); }
+  .feed { list-style: none; margin-top: 2.5rem; border-left: 2px solid var(--border); padding-left: 1.75rem; display: grid; gap: 2.5rem; max-width: 720px; }
+  .moment { position: relative; }
+  .moment::before { content: ''; position: absolute; left: calc(-1.75rem - 6px); top: 0.35rem; width: 10px; height: 10px; border-radius: 50%; background: var(--fresh); }
+  .meta { font-size: 0.8125rem; color: var(--text-3); }
+  .moment h3 { font-size: 1.2rem; margin: 0.25rem 0 0.5rem; letter-spacing: -0.01em; }
+  .moment img { border-radius: 14px; margin: 0.75rem 0; }
+  .prose-sm { color: var(--text-2); line-height: 1.65; }
+  @media (max-width: 800px) { .two-col { grid-template-columns: 1fr; } .photo { max-width: 320px; } }
+</style>

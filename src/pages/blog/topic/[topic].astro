@@ -1,0 +1,31 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageHero from '../../../components/PageHero.astro';
+import PostCard from '../../../components/PostCard.astro';
+import { getPosts, slugify } from '../../../data/content';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const topics = [...new Set(posts.flatMap((p) => p.data.topics))].sort();
+  return topics.map((topic) => ({
+    params: { topic: slugify(topic) },
+    props: { topic, posts: posts.filter((p) => p.data.topics.includes(topic)), all: topics },
+  }));
+}
+const { topic, posts, all } = Astro.props;
+---
+<Base title={`${topic} · Blog`} description={`Posts about ${topic}.`}>
+  <PageHero eyebrow="Blog · Topic" title={topic}>
+    <div class="pills topics">
+      <a class="pill" href="/blog/">All</a>
+      {all.map((t: string) => <a class:list={['pill', { active: t === topic }]} href={`/blog/topic/${slugify(t)}/`}>{t}</a>)}
+    </div>
+  </PageHero>
+  <section class="band band-alt">
+    <div class="container"><div class="grid">{posts.map((p) => <PostCard post={p} />)}</div></div>
+  </section>
+</Base>
+<style>
+  .topics { margin-top: 2rem; }
+  .active { background: var(--text); color: var(--bg); }
+</style>
