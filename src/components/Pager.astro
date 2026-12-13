@@ -39,7 +39,7 @@
 
       let index = Math.max(0, panels.findIndex((p) => '#' + p.id === location.hash));
       let busy = false;
-      const DURATION = 900;
+      const DURATION = 1350; // lock until the background has landed and the new content is on its way
 
       // Dots on the right edge
       const dotEls = panels.map((p, j) => {
@@ -119,9 +119,13 @@
   /* Paging mode: panels are stacked full-screen layers instead of a scrolling page */
   :global(html.paging), :global(html.paging body) { overflow: hidden; height: 100%; overscroll-behavior: none; }
   .pager.on { position: fixed; inset: 0; background: #000; }
+  /* Choreography of one step (both directions):
+     1. the current content leaves first (up when going down, down when going back),
+     2. then the backgrounds slide,
+     3. then the new content arrives last, gliding into place. */
   .pager.on :global([data-panel]) {
     position: absolute; inset: 0;
-    transition: transform 0.9s cubic-bezier(0.65, 0, 0.35, 1), filter 0.9s ease;
+    transition: transform 0.85s cubic-bezier(0.65, 0, 0.35, 1) 0.3s, filter 0.85s ease 0.3s;
     will-change: transform;
   }
   /* Panels further down wait below the screen; the current one sits in place;
@@ -130,10 +134,17 @@
   .pager.on :global([data-panel][data-state='current']) { transform: none; }
   .pager.on :global([data-panel][data-state='past']) { transform: translate3d(0, -12%, 0) scale(0.97); filter: brightness(0.45); }
 
-  /* Content glides into place just after its panel arrives */
-  .pager.on :global([data-panel-content]) { transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.25s, opacity 0.7s ease 0.25s; }
+  /* Leaving content: no delay, quick */
+  .pager.on :global([data-panel-content]) { transition: transform 0.4s cubic-bezier(0.5, 0, 0.75, 0), opacity 0.35s ease; }
   .pager.on :global([data-panel][data-state='next'] [data-panel-content]) { transform: translate3d(0, 10vh, 0); opacity: 0; }
-  .pager.on :global([data-panel][data-state='past'] [data-panel-content]) { transform: translate3d(0, -6vh, 0); opacity: 0; }
+  .pager.on :global([data-panel][data-state='past'] [data-panel-content]) { transform: translate3d(0, -10vh, 0); opacity: 0; }
+  /* Arriving content: waits for the background, then glides in */
+  .pager.on :global([data-panel][data-state='current'] [data-panel-content]) {
+    transition: transform 0.75s cubic-bezier(0.2, 0.7, 0.2, 1) 0.95s, opacity 0.6s ease 0.95s;
+  }
+  /* Credits follow the content */
+  .pager.on :global([data-panel] .credits) { transition: opacity 0.35s ease; opacity: 0; }
+  .pager.on :global([data-panel][data-state='current'] .credits) { transition: opacity 0.6s ease 0.95s; opacity: 1; }
 
   .dots { display: none; }
   .pager.on .dots {
