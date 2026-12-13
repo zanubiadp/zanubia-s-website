@@ -25,6 +25,7 @@ Needs Node 22.23+ (see `.node-version`).
 | Pages | `src/pages/` |
 | Colours, fonts, liquid-glass style | `src/styles/global.css` |
 | Interactive graph (React + d3-force) | `src/components/islands/KnowledgeGraph.jsx` |
+| Home-page full-screen paging (scroll, swipe, keys) | `src/components/Pager.astro`, `Panel.astro` |
 | Images, videos, CV | `public/images/`, `public/videos/`, `public/cv.pdf` |
 
 ### Write a blog post

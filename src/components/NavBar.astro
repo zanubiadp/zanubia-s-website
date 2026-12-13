@@ -2,8 +2,8 @@
 import { site, nav } from '../data/site';
 const path = Astro.url.pathname;
 ---
-<div class="nav-wrap">
-  <nav class="nav glass" data-glass>
+<nav class="nav glass" data-glass>
+  <div class="inner">
     <a href="/" class="brand">{site.name}</a>
     <input type="checkbox" id="nav-open" class="nav-open" aria-label="Open menu" />
     <label for="nav-open" class="burger" aria-hidden="true"><span></span><span></span></label>
@@ -12,15 +12,18 @@ const path = Astro.url.pathname;
         <a href={l.href} class:list={['link', { active: path.startsWith(l.href) }]}>{l.label}</a>
       ))}
     </div>
-  </nav>
-</div>
+  </div>
+</nav>
 
 <style>
-  /* Floating glass capsule */
-  .nav-wrap { position: fixed; inset: 0 0 auto 0; z-index: 1000; padding: 12px clamp(0.75rem, 2vw, 1.5rem) 0; pointer-events: none; }
+  /* Full-width liquid-glass bar */
   .nav {
-    pointer-events: auto; max-width: 1100px; margin: 0 auto; height: 52px; border-radius: 999px;
-    display: flex; align-items: center; justify-content: space-between; padding: 0 1.4rem;
+    position: fixed; inset: 0 0 auto 0; z-index: 1000;
+    border-width: 0 0 1px 0; border-radius: 0;
+  }
+  .inner {
+    max-width: var(--max); margin: 0 auto; height: 52px; padding: 0 var(--pad-x);
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
   }
   .brand { color: var(--glass-text); font-weight: 600; font-size: 1.0625rem; letter-spacing: -0.02em; }
   .brand:hover { text-decoration: none; }
@@ -31,7 +34,7 @@ const path = Astro.url.pathname;
   .nav-open, .burger { display: none; }
 
   @media (max-width: 720px) {
-    .nav { border-radius: 26px; height: auto; min-height: 52px; flex-wrap: wrap; padding: 0 1.25rem; }
+    .inner { height: auto; min-height: 52px; }
     .brand { line-height: 52px; }
     .burger { display: flex; flex-direction: column; gap: 6px; cursor: pointer; padding: 8px; }
     .burger span { width: 18px; height: 1.5px; background: var(--glass-text); transition: transform 0.25s; }

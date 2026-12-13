@@ -9,10 +9,13 @@ import { forceSimulation, forceLink, forceManyBody, forceCenter, forceCollide, f
  */
 const RADIUS = { interest: 9, project: 7, post: 5 };
 
-export default function KnowledgeGraph({ nodes: inputNodes, links: inputLinks, height = 560 }) {
+export default function KnowledgeGraph({ nodes: inputNodes, links: inputLinks, height: fixedHeight = 560, fill = false }) {
+  // fill: take the height of the parent box instead of a fixed height
   const wrapRef = useRef(null);
   const simRef = useRef(null);
   const [width, setWidth] = useState(900);
+  const [measuredHeight, setMeasuredHeight] = useState(fixedHeight);
+  const height = fill ? measuredHeight : fixedHeight;
   const [, setTick] = useState(0);
   const [hover, setHover] = useState(null);
 
@@ -34,10 +37,13 @@ export default function KnowledgeGraph({ nodes: inputNodes, links: inputLinks, h
   useEffect(() => {
     const el = wrapRef.current;
     if (!el) return;
-    const ro = new ResizeObserver(([e]) => setWidth(Math.max(320, e.contentRect.width)));
+    const ro = new ResizeObserver(([e]) => {
+      setWidth(Math.max(320, e.contentRect.width));
+      if (fill) setMeasuredHeight(Math.max(220, e.contentRect.height));
+    });
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [fill]);
 
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -88,7 +94,8 @@ export default function KnowledgeGraph({ nodes: inputNodes, links: inputLinks, h
   const dim = (id) => (active && !active.has(id) ? 0.15 : 1);
 
   return (
-    <div ref={wrapRef} style={{ width: '100%' }}>
+    <div style={fill ? { width: '100%', height: '100%', display: 'flex', flexDirection: 'column' } : { width: '100%' }}>
+      <div ref={wrapRef} style={fill ? { flex: 1, minHeight: 0 } : undefined}>
       <svg
         viewBox={`0 0 ${width} ${height}`}
         width="100%"
@@ -141,6 +148,7 @@ export default function KnowledgeGraph({ nodes: inputNodes, links: inputLinks, h
           ))}
         </g>
       </svg>
+      </div>
       <div style={{ display: 'flex', gap: '1.25rem', flexWrap: 'wrap', fontSize: '0.8rem', color: 'var(--text-2)', marginTop: '0.75rem' }}>
         <Legend color="var(--accent)" label="Interest" />
         <Legend color="var(--fresh)" label="Project" />

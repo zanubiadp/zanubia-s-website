@@ -1,6 +1,6 @@
 ---
-/** Full-screen section with a big title over a pinned video/image/gradient. */
-import PinSection from './PinSection.astro';
+/** Full-screen panel with a big title over a video/image/gradient. */
+import Panel from './Panel.astro';
 
 interface Props {
   title: string;
@@ -14,16 +14,15 @@ interface Props {
   credits?: string;
   heading?: 'h1' | 'h2';
   id?: string;
-  trail?: boolean;
 }
 const {
-  title, subtitle, ctaText, ctaHref, align = 'center', video, image, credits, heading = 'h2', id, trail = true,
+  title, subtitle, ctaText, ctaHref, align = 'center', video, image, credits, heading = 'h2', id,
   gradient = 'radial-gradient(120% 90% at 20% 10%, #1b3a5c 0%, #0b0b0f 55%, #000 100%)',
 } = Astro.props;
 const external = ctaHref?.startsWith('http');
 const H = heading;
 ---
-<PinSection bg={gradient} video={video} image={image} credits={credits} tone="media" id={id} trail={trail}>
+<Panel bg={gradient} video={video} image={image} credits={credits} tone="dark" id={id} label={title}>
   <div class:list={['text', align]}>
     <H class="title">{title}</H>
     {subtitle && <p class="subtitle">{subtitle}</p>}
@@ -34,7 +33,7 @@ const H = heading;
     )}
     <slot />
   </div>
-</PinSection>
+</Panel>
 
 <style>
   .text { display: flex; flex-direction: column; }
