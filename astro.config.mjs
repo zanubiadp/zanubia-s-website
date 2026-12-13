@@ -8,8 +8,6 @@ export default defineConfig({
   site: 'https://zanubiadpo.com',
   integrations: [react(), sitemap()],
   markdown: {
-    shikiConfig: {
-      themes: { light: 'github-light', dark: 'github-dark' },
-    },
+    shikiConfig: { theme: 'github-light' },
   },
 });

@@ -11,7 +11,7 @@ const { Content } = await render(project);
 const { title, summary, date, status, tags, color, links } = project.data;
 ---
 <Base title={title} description={summary}>
-  <header class="hero" style={`background:linear-gradient(135deg, ${color} 0%, ${color}cc 100%)`}>
+  <header class="hero" data-tone="dark" style={`background:linear-gradient(135deg, ${color} 0%, ${color}cc 100%)`}>
     <div class="container">
       <a class="back" href="/projects/">← Projects</a>
       <span class="pill pill-glass">{status}</span>

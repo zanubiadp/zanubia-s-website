@@ -23,7 +23,7 @@ Needs Node 22.23+ (see `.node-version`).
 | Projects | `src/content/projects/*.md` |
 | Personal "moments" on the About page | `src/content/moments/*.md` |
 | Pages | `src/pages/` |
-| Colours, fonts, light/dark tokens | `src/styles/global.css` |
+| Colours, fonts, liquid-glass style | `src/styles/global.css` |
 | Interactive graph (React + d3-force) | `src/components/islands/KnowledgeGraph.jsx` |
 | Images, videos, CV | `public/images/`, `public/videos/`, `public/cv.pdf` |
 

@@ -1,61 +1,43 @@
 ---
 import { site, nav } from '../data/site';
-import ThemeToggle from './ThemeToggle.astro';
-interface Props { overMedia?: boolean }
-const { overMedia = false } = Astro.props;
 const path = Astro.url.pathname;
 ---
-<nav class:list={['nav', { 'over-media': overMedia }]} data-nav>
-  <a href="/" class="brand">{site.name}</a>
-  <input type="checkbox" id="nav-open" class="nav-open" aria-label="Open menu" />
-  <label for="nav-open" class="burger" aria-hidden="true"><span></span><span></span></label>
-  <div class="links">
-    {nav.map((l) => (
-      <a href={l.href} class:list={['link', { active: path.startsWith(l.href) }]}>{l.label}</a>
-    ))}
-    <ThemeToggle />
-  </div>
-</nav>
-
-<script>
-  const nav = document.querySelector('[data-nav]');
-  const onScroll = () => nav?.classList.toggle('scrolled', window.scrollY > 20);
-  window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
-</script>
+<div class="nav-wrap">
+  <nav class="nav glass" data-glass>
+    <a href="/" class="brand">{site.name}</a>
+    <input type="checkbox" id="nav-open" class="nav-open" aria-label="Open menu" />
+    <label for="nav-open" class="burger" aria-hidden="true"><span></span><span></span></label>
+    <div class="links">
+      {nav.map((l) => (
+        <a href={l.href} class:list={['link', { active: path.startsWith(l.href) }]}>{l.label}</a>
+      ))}
+    </div>
+  </nav>
+</div>
 
 <style>
+  /* Floating glass capsule */
+  .nav-wrap { position: fixed; inset: 0 0 auto 0; z-index: 1000; padding: 12px clamp(0.75rem, 2vw, 1.5rem) 0; pointer-events: none; }
   .nav {
-    position: fixed; inset: 0 0 auto 0; z-index: 1000; height: 52px;
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 0 clamp(1rem, 3vw, 2.5rem);
-    backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%);
-    background: var(--nav-bg); border-bottom: 1px solid var(--border);
-    transition: background-color 0.35s ease, border-color 0.35s ease, color 0.35s ease;
-    --nav-text: var(--text);
+    pointer-events: auto; max-width: 1100px; margin: 0 auto; height: 52px; border-radius: 999px;
+    display: flex; align-items: center; justify-content: space-between; padding: 0 1.4rem;
   }
-  /* Over a full-screen video the bar starts see-through with light text */
-  .nav.over-media:not(.scrolled) {
-    background: rgba(0, 0, 0, 0.15); border-color: transparent; --nav-text: #f5f5f7;
-  }
-  .brand { color: var(--nav-text); font-weight: 600; font-size: 1.0625rem; letter-spacing: -0.02em; }
+  .brand { color: var(--glass-text); font-weight: 600; font-size: 1.0625rem; letter-spacing: -0.02em; }
   .brand:hover { text-decoration: none; }
   .links { display: flex; gap: clamp(1rem, 3vw, 2rem); align-items: center; }
-  .link { color: var(--nav-text); opacity: 0.78; font-size: 0.8125rem; transition: opacity 0.2s; }
+  .link { color: var(--glass-text); opacity: 0.75; font-size: 0.875rem; transition: opacity 0.2s, color 0.4s; }
   .link:hover, .link.active { opacity: 1; text-decoration: none; }
   .link.active { font-weight: 600; }
   .nav-open, .burger { display: none; }
 
   @media (max-width: 720px) {
+    .nav { border-radius: 26px; height: auto; min-height: 52px; flex-wrap: wrap; padding: 0 1.25rem; }
+    .brand { line-height: 52px; }
     .burger { display: flex; flex-direction: column; gap: 6px; cursor: pointer; padding: 8px; }
-    .burger span { width: 18px; height: 1.5px; background: var(--nav-text); transition: transform 0.25s; }
-    .links {
-      position: fixed; top: 52px; left: 0; right: 0; flex-direction: column; align-items: flex-start;
-      gap: 0; padding: 0.5rem 1.5rem 1.5rem; background: var(--bg); border-bottom: 1px solid var(--border);
-      transform: translateY(-120%); transition: transform 0.3s ease; --nav-text: var(--text);
-    }
-    .link { font-size: 1.25rem; padding: 0.75rem 0; opacity: 1; width: 100%; }
-    .nav-open:checked ~ .links { transform: translateY(0); }
+    .burger span { width: 18px; height: 1.5px; background: var(--glass-text); transition: transform 0.25s; }
+    .links { display: none; flex-basis: 100%; flex-direction: column; align-items: flex-start; gap: 0; padding: 0 0 0.75rem; }
+    .link { font-size: 1.15rem; padding: 0.6rem 0; opacity: 0.9; width: 100%; }
+    .nav-open:checked ~ .links { display: flex; }
     .nav-open:checked ~ .burger span:first-child { transform: translateY(3.75px) rotate(45deg); }
     .nav-open:checked ~ .burger span:last-child { transform: translateY(-3.75px) rotate(-45deg); }
   }

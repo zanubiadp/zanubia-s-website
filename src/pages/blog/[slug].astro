@@ -14,7 +14,7 @@ const color = topicColor(topics[0] ?? 'Notes');
 const minutes = Math.max(1, Math.round((post.body ?? '').split(/\s+/).length / 220));
 ---
 <Base title={title} description={description}>
-  <header class="hero" style={`background:linear-gradient(135deg, ${color} 0%, ${color}cc 100%)`}>
+  <header class="hero" data-tone="dark" style={`background:linear-gradient(135deg, ${color} 0%, ${color}cc 100%)`}>
     <div class="container">
       <a class="back" href="/blog/">← Blog</a>
       <div class="pills">{topics.map((t) => <a class="pill pill-glass" href={`/blog/topic/${slugify(t)}/`}>{t}</a>)}</div>
