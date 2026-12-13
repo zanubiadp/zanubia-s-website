@@ -51,7 +51,7 @@ Same idea in `src/content/projects/`. Front matter fields: `title`, `summary`, `
 
 ### Background videos
 
-The full-screen sections look for `public/videos/welcome.mp4`, `travel.mp4`, `dancing_robot.mp4` and `bubbles.mp4`. If a file is missing, a gradient is shown instead. Keep each file under 25 MB (Cloudflare Pages limit), ideally 3–8 MB: compress with
+The full-screen sections look for `public/videos/welcome.mp4`, `travel.mp4`, `dancing_robot.mp4` and `bubbles.mp4`. The map, project cards and blog sections also take a video if you add `map.mp4`, `projects-list.mp4` or `blog.mp4`. If a file is missing, a gradient or plain colour is shown instead. Keep each file under 25 MB (Cloudflare Pages limit), ideally 3–8 MB: compress with
 `ffmpeg -i in.mp4 -vf scale=1920:-2 -c:v libx264 -crf 28 -preset slow -an out.mp4`.
 Videos are committed to git (they are small), so keep each file under a few MB.
 

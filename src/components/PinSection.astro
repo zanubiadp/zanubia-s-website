@@ -34,7 +34,7 @@ const hasVideo = inPublic(video);
 const hasImage = !hasVideo && inPublic(image);
 const isMedia = hasVideo || hasImage;
 ---
-<section class:list={['pin', tone, { trail }]} id={id} data-pin>
+<section class:list={['pin', isMedia ? 'media' : tone, { trail }]} id={id} data-pin>
   <div class="pin-bg-track" aria-hidden="true">
     <div class="pin-bg" style={`background:${bg}`}>
       {hasVideo && <video autoplay loop muted playsinline preload="metadata"><source src={video} type="video/mp4" /></video>}
@@ -89,5 +89,10 @@ const isMedia = hasVideo || hasImage;
   .pin-content { min-height: 100vh; will-change: transform, opacity; }
   .pin-content.center { display: flex; flex-direction: column; justify-content: center; }
   .media { color: #f5f5f7; }
+  /* Theme-coloured headings and text inside a section that now has a video */
+  .media :global(.h2), .media :global(.eyebrow), .media :global(.lead) { color: #f5f5f7; }
+  .media :global(.lead), .media :global(.eyebrow) { opacity: 0.85; }
+  .media :global(.btn-ghost) { color: #f5f5f7; border-color: rgba(255,255,255,0.55); }
+  .media :global(.graph) { --text: #f5f5f7; --text-2: #c7c7cc; --text-3: #a1a1a6; --bg: #111; --surface: #1c1c1e; background: rgba(0,0,0,0.35); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-color: rgba(255,255,255,0.15); }
   @media (prefers-reduced-motion: reduce) { .pin.trail { padding-bottom: 0; } }
 </style>
