@@ -1,0 +1,222 @@
+---
+/**
+ * Home-page scrolling, in two stages per section:
+ *
+ * 1. Free scroll: your wheel / trackpad / finger moves the text of the current
+ *    section up and out of the screen (or down and out, when scrolling back),
+ *    while its background stays still.
+ * 2. Snap: once the text has left and only the background is on screen, the next
+ *    decisive scroll slides the whole page to the next (or previous) section.
+ *    Its text rides in a little behind its background, so it lands last.
+ *
+ * You can never rest between two backgrounds. Keys (arrows, Page Up/Down, space)
+ * and the dots on the right work too. Without JavaScript, or with "reduce motion"
+ * turned on, the sections simply stack and scroll like a normal page.
+ */
+---
+<div class="pager" data-pager>
+  <slot />
+  <nav class="dots" aria-label="Sections" data-dots></nav>
+</div>
+
+<script>
+  const pager = document.querySelector<HTMLElement>('[data-pager]');
+  const panels = [...document.querySelectorAll<HTMLElement>('[data-panel]')];
+  const dotsBox = document.querySelector<HTMLElement>('[data-dots]');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const SNAP_MS = 900;          // page slide duration
+  const LAG_VH = 18;            // how far behind its background the arriving text starts
+  const SNAP_THRESHOLD = 60;    // how much scrolling counts as "decisive"
+  const NEW_GESTURE_GAP = 220;  // ms of wheel silence that separates two gestures
+
+  // Videos: only the current panel and its neighbours load; only the current one plays.
+  function prepVideos(i: number) {
+    panels.forEach((p, j) => {
+      const v = p.querySelector<HTMLVideoElement>('video[data-src]');
+      if (!v) return;
+      if (Math.abs(j - i) <= 1 && !v.src) v.src = v.dataset.src!;
+      if (j === i) v.play().catch(() => {});
+      else v.pause();
+    });
+  }
+
+  if (pager && panels.length && reduced) {
+    panels.forEach((_, j) => prepVideos(j));
+    panels.forEach((p) => p.querySelector('video')?.play().catch(() => {}));
+  } else if (pager && panels.length) {
+    document.documentElement.classList.add('paging');
+    pager.classList.add('on');
+
+    const content = panels.map((p) => p.querySelector<HTMLElement>('[data-panel-content]')!);
+    let index = Math.max(0, panels.findIndex((p) => '#' + p.id === location.hash));
+    let offset = 0;            // px the current text has moved: >0 up and out, <0 down and out
+    let limitUp = 0, limitDown = 0;
+    let busy = false;
+
+    const dots = panels.map((p, j) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('aria-label', p.getAttribute('aria-label') || `Section ${j + 1}`);
+      b.addEventListener('click', () => go(j));
+      dotsBox!.appendChild(b);
+      return b;
+    });
+
+    // How far the text can travel before it is fully off screen
+    function measure() {
+      const block = content[index].firstElementChild as HTMLElement | null;
+      if (!block) { limitUp = limitDown = 0; return; }
+      const r = block.getBoundingClientRect();
+      const top = r.top + offset, bottom = r.bottom + offset; // positions at rest
+      limitUp = index < panels.length - 1 ? Math.max(0, bottom) : 0;
+      limitDown = index > 0 ? Math.max(0, innerHeight - top) : 0;
+    }
+
+    function setOffset(px: number, animate = false) {
+      offset = Math.max(-limitDown, Math.min(limitUp, px));
+      const el = content[index];
+      el.style.transition = animate ? 'transform 0.5s cubic-bezier(0.3, 0.6, 0.2, 1)' : 'none';
+      el.style.transform = offset ? `translate3d(0, ${-offset}px, 0)` : '';
+    }
+
+    function render() {
+      panels.forEach((p, j) => {
+        p.dataset.state = j < index ? 'past' : j === index ? 'current' : 'next';
+        p.inert = j !== index;
+        p.setAttribute('aria-hidden', String(j !== index));
+      });
+      dots.forEach((d, j) => d.classList.toggle('active', j === index));
+      dotsBox!.dataset.tone = panels[index].dataset.tone;
+      prepVideos(index);
+      dispatchEvent(new Event('scroll')); // glass nav re-checks what's underneath
+    }
+
+    function go(to: number) {
+      to = Math.max(0, Math.min(panels.length - 1, to));
+      if (to === index || busy) return;
+      busy = true;
+      const dir = to > index ? 1 : -1;
+      const leaving = index;
+
+      // Arriving text starts a bit behind its background (below when going down,
+      // above when going back), then catches up a moment after the page lands.
+      const arriving = content[to];
+      arriving.style.transition = 'none';
+      arriving.style.transform = `translate3d(0, ${dir * LAG_VH}vh, 0)`;
+      void arriving.offsetHeight;
+      arriving.style.transition = `transform ${SNAP_MS + 450}ms cubic-bezier(0.2, 0.75, 0.15, 1)`;
+      arriving.style.transform = '';
+
+      index = to;
+      offset = 0;
+      render();
+      history.replaceState(null, '', panels[index].id ? '#' + panels[index].id : location.pathname);
+
+      setTimeout(() => {
+        // Put the text of the section we left back in place, ready for when we return
+        content[leaving].style.transition = 'none';
+        content[leaving].style.transform = '';
+        busy = false;
+        measure();
+        dispatchEvent(new Event('scroll'));
+      }, SNAP_MS + 100);
+    }
+
+    // ── Wheel / trackpad ────────────────────────────────────
+    let lastWheel = 0, acc = 0, edgeGestureFresh = false;
+    addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const now = performance.now();
+      const newGesture = now - lastWheel > NEW_GESTURE_GAP;
+      lastWheel = now;
+      if (busy) return;
+      const d = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+
+      const atBottomEdge = d > 0 && offset >= limitUp;   // text already gone upward
+      const atTopEdge = d < 0 && offset <= -limitDown;   // text already gone downward
+      const canSnap = (d > 0 && index < panels.length - 1) || (d < 0 && index > 0);
+
+      if ((atBottomEdge || atTopEdge) && canSnap) {
+        // Only a new, decisive gesture snaps; the leftover momentum of the
+        // gesture that pushed the text out does not.
+        if (newGesture) { edgeGestureFresh = true; acc = 0; }
+        if (!edgeGestureFresh) return;
+        acc += d;
+        if (Math.abs(acc) > SNAP_THRESHOLD) { edgeGestureFresh = false; acc = 0; go(index + (d > 0 ? 1 : -1)); }
+        return;
+      }
+      edgeGestureFresh = false;
+      acc = 0;
+      setOffset(offset + d);
+    }, { passive: false });
+
+    // ── Touch ───────────────────────────────────────────────
+    let lastY = 0, startY = 0, startedAtEdge: 0 | 1 | -1 = 0;
+    addEventListener('touchstart', (e) => {
+      lastY = startY = e.touches[0].clientY;
+      startedAtEdge = offset >= limitUp ? 1 : offset <= -limitDown ? -1 : 0;
+    }, { passive: true });
+    addEventListener('touchmove', (e) => {
+      if ((e.target as HTMLElement).closest('svg')) return; // let the graph be dragged
+      e.preventDefault();
+      if (busy) return;
+      const y = e.touches[0].clientY;
+      setOffset(offset + (lastY - y));
+      lastY = y;
+    }, { passive: false });
+    addEventListener('touchend', (e) => {
+      const swipe = startY - e.changedTouches[0].clientY;
+      if (startedAtEdge === 1 && swipe > 50) go(index + 1);
+      else if (startedAtEdge === -1 && swipe < -50) go(index - 1);
+      else if (limitUp === 0 && swipe > 50) go(index + 1);
+      else if (limitDown === 0 && swipe < -50) go(index - 1);
+    });
+
+    // ── Keyboard: first move the text out, then snap ────────
+    addEventListener('keydown', (e) => {
+      if ((e.target as HTMLElement).closest('input, textarea')) return;
+      const down = ['ArrowDown', 'PageDown'].includes(e.key) || (e.key === ' ' && !e.shiftKey);
+      const up = ['ArrowUp', 'PageUp'].includes(e.key) || (e.key === ' ' && e.shiftKey);
+      if (down || up) e.preventDefault();
+      if (busy) return;
+      if (down) offset < limitUp ? setOffset(limitUp, true) : go(index + 1);
+      if (up) offset > -limitDown ? setOffset(-limitDown, true) : go(index - 1);
+      if (e.key === 'Home') go(0);
+      if (e.key === 'End') go(panels.length - 1);
+    });
+
+    addEventListener('resize', () => { setOffset(0); measure(); });
+    render();
+    measure();
+  }
+</script>
+
+<style>
+  :global(html.paging), :global(html.paging body) { overflow: hidden; height: 100%; overscroll-behavior: none; }
+  .pager.on { position: fixed; inset: 0; background: #000; }
+
+  /* Full-page snap: sections above and below wait off screen */
+  .pager.on :global([data-panel]) {
+    position: absolute; inset: 0;
+    transition: transform 0.9s cubic-bezier(0.65, 0, 0.35, 1);
+    will-change: transform;
+  }
+  .pager.on :global([data-panel][data-state='past']) { transform: translate3d(0, -100%, 0); }
+  .pager.on :global([data-panel][data-state='current']) { transform: none; }
+  .pager.on :global([data-panel][data-state='next']) { transform: translate3d(0, 100%, 0); }
+  .pager.on :global([data-panel-content]) { will-change: transform; }
+
+  .dots { display: none; }
+  .pager.on .dots {
+    display: flex; flex-direction: column; gap: 10px; position: fixed; right: clamp(0.75rem, 2vw, 1.5rem);
+    top: 50%; transform: translateY(-50%); z-index: 900;
+  }
+  .dots :global(button) {
+    width: 8px; height: 8px; border-radius: 50%; border: none; padding: 0; cursor: pointer;
+    background: rgba(255, 255, 255, 0.45); transition: transform 0.3s, background 0.3s;
+  }
+  .dots[data-tone='light'] :global(button) { background: rgba(0, 0, 0, 0.25); }
+  .dots :global(button.active) { background: #fff; transform: scale(1.4); }
+  .dots[data-tone='light'] :global(button.active) { background: #1d1d1f; }
+</style>

@@ -1,0 +1,43 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getPosts, formatDate, slugify } from '../../data/content';
+import { topicColor } from '../../data/colors';
+import { render } from 'astro:content';
+
+export async function getStaticPaths() {
+  return (await getPosts()).map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+const { post } = Astro.props;
+const { Content, headings } = await render(post);
+const { title, description, date, topics } = post.data;
+const color = topicColor(topics[0] ?? 'Notes');
+const minutes = Math.max(1, Math.round((post.body ?? '').split(/\s+/).length / 220));
+---
+<Base title={title} description={description}>
+  <header class="hero" data-tone="dark" style={`background:linear-gradient(135deg, ${color} 0%, ${color}cc 100%)`}>
+    <div class="container">
+      <a class="back" href="/blog/">← Blog</a>
+      <div class="pills">{topics.map((t) => <a class="pill pill-glass" href={`/blog/topic/${slugify(t)}/`}>{t}</a>)}</div>
+      <h1 class="title">{title}</h1>
+      <p class="info"><time datetime={date.toISOString()}>{formatDate(date)}</time> · {minutes} min read</p>
+    </div>
+  </header>
+  <article class="band">
+    <div class="container">
+      <div class="prose">
+        <p class="lede">{description}</p>
+        <Content />
+        <hr />
+        <a class="btn btn-ghost" href="/blog/">← All posts</a>
+      </div>
+    </div>
+  </article>
+</Base>
+<style>
+  .hero { color: #fff; padding: clamp(7rem, 14vw, 10rem) 0 clamp(3rem, 6vw, 5rem); }
+  .back { color: rgba(255,255,255,0.75); font-size: 0.875rem; display: block; margin-bottom: 2rem; }
+  .back:hover { color: #fff; }
+  .title { font-size: clamp(2rem, 5.5vw, 4rem); letter-spacing: -0.025em; line-height: 1.1; margin-top: 1.25rem; max-width: 20ch; }
+  .info { opacity: 0.75; margin-top: 1.25rem; }
+  .lede { font-size: 1.25rem; font-weight: 300; color: var(--text-2); line-height: 1.6; }
+</style>

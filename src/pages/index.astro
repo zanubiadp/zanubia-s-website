@@ -1,0 +1,112 @@
+---
+import Base from '../layouts/Base.astro';
+import StickySection from '../components/StickySection.astro';
+import Panel from '../components/Panel.astro';
+import Pager from '../components/Pager.astro';
+import Footer from '../components/Footer.astro';
+import KnowledgeGraph from '../components/islands/KnowledgeGraph.jsx';
+import { site } from '../data/site';
+import { buildGraph } from '../data/graph';
+
+const graph = await buildGraph();
+---
+<Base footer={false}>
+<Pager>
+  <StickySection
+    id="welcome"
+    heading="h1"
+    title={`Hi, I'm ${site.name}.`}
+    subtitle={site.tagline}
+    ctaText="Get to know me"
+    ctaHref="/about/"
+    video="/videos/welcome.mp4"
+  />
+
+  <!-- The map: interests, projects and posts as one connected graph -->
+  <Panel id="map" label="Map" bg="var(--bg)" video="/videos/map.mp4" credits="Video: visualhub · Pixabay">
+    <div class="container map">
+      <p class="eyebrow">The map</p>
+      <h2 class="h2">My web space at a glance</h2>
+      <p class="lead">Everything here is connected. Each project and post hangs off the ideas it explores.</p>
+      <div class="graph">
+        <KnowledgeGraph client:visible fill nodes={graph.nodes} links={graph.links} />
+      </div>
+    </div>
+  </Panel>
+
+  <StickySection
+    id="experience"
+    title="Experience"
+    subtitle="From classrooms to industry, building the skills that matter."
+    ctaText="See my path"
+    ctaHref="/experience/"
+    align="left"
+    video="/videos/travel.mp4"
+    credits="Video: invisiblepower · Pixabay"
+    gradient="radial-gradient(120% 90% at 80% 20%, #0f4d4a 0%, #071615 55%, #000 100%)"
+  />
+
+  <StickySection
+    id="projects"
+    title="Projects"
+    subtitle="Things I build to understand how things work."
+    ctaText="Come explore"
+    ctaHref="/projects/"
+    align="right"
+    video="/videos/dancing_robot.mp4"
+    credits="Video: AdisResic · Pixabay"
+    gradient="radial-gradient(120% 90% at 80% 80%, #5b2d8e 0%, #0d0a17 55%, #000 100%)"
+  />
+
+  <StickySection
+    id="writing"
+    title="Writing"
+    subtitle="Where I jot down ideas and reason about the world."
+    ctaText="Wanna read?"
+    ctaHref="/blog/"
+    align="left"
+    video="/videos/blog.mp4"
+    credits="Video: stefaniejockschat · Pixabay"
+    gradient="radial-gradient(120% 90% at 80% 80%, #5b2d8e 0%, #0d0a17 55%, #000 100%)"
+  />
+
+  {site.cvChatUrl && (
+    <StickySection
+      id="cv-chat"
+      title="In a hurry?"
+      subtitle="Chat with an AI version of my CV and get answers instantly."
+      ctaText="Chat with my CV"
+      ctaHref={site.cvChatUrl}
+      video="/videos/bubbles.mp4"
+      credits="Video: Relaxing_Guru · Pixabay"
+      gradient="radial-gradient(120% 90% at 50% 0%, #3b2a6b 0%, #0d0a17 55%, #000 100%)"
+    />
+  )}
+
+  <StickySection
+    id="contact"
+    title="Get in touch"
+    subtitle="Happy to talk about projects, collaborations, or just say hi."
+    gradient="#1d1d1f"
+  >
+    <div class="actions">
+      <a class="btn btn-on-media" href={`mailto:${site.email}`}>Send me an email</a>
+      <a class="btn btn-on-media" href={site.links.linkedin} target="_blank" rel="noopener">Connect on LinkedIn</a>
+    </div>
+    <Footer slot="footer" placement="bottom" />
+  </StickySection>
+</Pager>
+</Base>
+
+<style>
+  /* The map panel: heading on top, graph fills the rest of the screen */
+  .map { width: 100%; height: calc(100dvh - 136px); display: flex; flex-direction: column; }
+  .map .h2 { font-size: clamp(1.75rem, 4vw, 3rem); }
+  .map .lead { margin-top: 0.5rem; }
+  .graph {
+    flex: 1; min-height: 0; margin-top: 1.5rem; border-radius: var(--radius); padding: 0.75rem 1rem 1rem;
+    background: rgba(0,0,0,0.35); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.15);
+    --text: #f5f5f7; --text-2: #c7c7cc; --text-3: #a1a1a6; --bg: #111; --surface: #1c1c1e;
+  }
+  .actions { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; margin-top: 2.25rem; }
+</style>

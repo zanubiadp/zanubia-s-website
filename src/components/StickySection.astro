@@ -1,0 +1,47 @@
+---
+/** Full-screen panel with a big title over a video/image/gradient. */
+import Panel from './Panel.astro';
+
+interface Props {
+  title: string;
+  subtitle?: string;
+  ctaText?: string;
+  ctaHref?: string;
+  align?: 'left' | 'center' | 'right';
+  video?: string;
+  image?: string;
+  gradient?: string;
+  credits?: string;
+  heading?: 'h1' | 'h2';
+  id?: string;
+}
+const {
+  title, subtitle, ctaText, ctaHref, align = 'center', video, image, credits, heading = 'h2', id,
+  gradient = 'radial-gradient(120% 90% at 20% 10%, #1b3a5c 0%, #0b0b0f 55%, #000 100%)',
+} = Astro.props;
+const external = ctaHref?.startsWith('http');
+const H = heading;
+---
+<Panel bg={gradient} video={video} image={image} credits={credits} tone="dark" id={id} label={title}>
+  <div class:list={['text', align]}>
+    <H class="title">{title}</H>
+    {subtitle && <p class="subtitle">{subtitle}</p>}
+    {ctaText && ctaHref && (
+      <div class="cta">
+        <a class="btn btn-on-media" href={ctaHref} {...(external ? { target: '_blank', rel: 'noopener' } : {})}>{ctaText}</a>
+      </div>
+    )}
+    <slot />
+  </div>
+  <slot name="footer" slot="footer" />
+</Panel>
+
+<style>
+  .text { display: flex; flex-direction: column; }
+  .text.center { align-items: center; text-align: center; padding: 0 clamp(1.5rem, 5vw, 6rem); }
+  .text.left { align-items: flex-start; text-align: left; padding: 0 2rem 0 clamp(1.5rem, 8vw, 10rem); }
+  .text.right { align-items: flex-end; text-align: right; padding: 0 clamp(1.5rem, 8vw, 10rem) 0 2rem; }
+  .title { font-size: clamp(2.5rem, 7vw, 7rem); font-weight: 700; line-height: 1.05; letter-spacing: -0.025em; max-width: 14ch; }
+  .subtitle { font-size: clamp(1rem, 1.8vw, 1.375rem); font-weight: 300; line-height: 1.6; margin-top: 1.5rem; opacity: 0.85; max-width: 36ch; }
+  .cta { margin-top: 2.5rem; }
+</style>
