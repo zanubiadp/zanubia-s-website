@@ -3,13 +3,14 @@ import Base from '../layouts/Base.astro';
 import StickySection from '../components/StickySection.astro';
 import Panel from '../components/Panel.astro';
 import Pager from '../components/Pager.astro';
+import Footer from '../components/Footer.astro';
 import KnowledgeGraph from '../components/islands/KnowledgeGraph.jsx';
 import { site } from '../data/site';
 import { buildGraph } from '../data/graph';
 
 const graph = await buildGraph();
 ---
-<Base>
+<Base footer={false}>
 <Pager>
   <StickySection
     id="welcome"
@@ -72,7 +73,7 @@ const graph = await buildGraph();
   {site.cvChatUrl && (
     <StickySection
       id="cv-chat"
-    title="In a hurry?"
+      title="In a hurry?"
       subtitle="Chat with an AI version of my CV and get answers instantly."
       ctaText="Chat with my CV"
       ctaHref={site.cvChatUrl}
@@ -92,6 +93,7 @@ const graph = await buildGraph();
       <a class="btn btn-on-media" href={`mailto:${site.email}`}>Send me an email</a>
       <a class="btn btn-on-media" href={site.links.linkedin} target="_blank" rel="noopener">Connect on LinkedIn</a>
     </div>
+    <Footer slot="footer" placement="bottom" />
   </StickySection>
 </Pager>
 </Base>

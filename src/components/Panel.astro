@@ -36,6 +36,7 @@ const finalTone = isMedia ? 'dark' : tone;
     <slot />
   </div>
   {credits && isMedia && <p class="credits">{credits}</p>}
+  <slot name="footer" />
 </section>
 
 <style>
@@ -43,7 +44,7 @@ const finalTone = isMedia ? 'dark' : tone;
   .panel-bg { position: absolute; inset: 0; z-index: -1; }
   .panel-bg video, .panel-bg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .shade { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,0.2), rgba(0,0,0,0.5)); }
-  .credits { position: absolute; bottom: 58px; left: 1rem; font-size: 0.6875rem; color: rgba(255,255,255,0.4); }
+  .credits { position: absolute; bottom: 16px; left: 1rem; font-size: 0.6875rem; color: rgba(255,255,255,0.4); }
   .panel-content {
     min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; justify-content: center;
     padding: 72px 0 64px; /* clear the fixed nav and footer */

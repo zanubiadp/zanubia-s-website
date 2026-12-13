@@ -7,8 +7,10 @@ import { site } from '../data/site';
 interface Props {
   title?: string;
   description?: string;
+  /** false on pages that place the footer themselves (the home page) */
+  footer?: boolean;
 }
-const { title, description = site.description } = Astro.props;
+const { title, description = site.description, footer = true } = Astro.props;
 const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · ${site.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
@@ -34,7 +36,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <main>
       <slot />
     </main>
-    <Footer />
+    {footer && <Footer />}
 
     <script>
       // Liquid glass: each glass bar looks at what is directly underneath it
