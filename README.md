@@ -51,9 +51,9 @@ Same idea in `src/content/projects/`. Front matter fields: `title`, `summary`, `
 
 ### Background videos
 
-The full-screen sections look for `public/videos/welcome.mp4`, `travel.mp4` and `bubbles.mp4`. If a file is missing, a gradient is shown instead. Keep each file under 25 MB (Cloudflare Pages limit), ideally 3–8 MB: compress with
+The full-screen sections look for `public/videos/welcome.mp4`, `travel.mp4`, `dancing_robot.mp4` and `bubbles.mp4`. If a file is missing, a gradient is shown instead. Keep each file under 25 MB (Cloudflare Pages limit), ideally 3–8 MB: compress with
 `ffmpeg -i in.mp4 -vf scale=1920:-2 -c:v libx264 -crf 28 -preset slow -an out.mp4`.
-`.mp4` files are git-ignored, so remove that line from `.gitignore` when you want to commit them.
+Videos are committed to git (they are small), so keep each file under a few MB.
 
 ## Deploy on Cloudflare Pages
 
