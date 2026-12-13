@@ -2,7 +2,7 @@
 export const site = {
   name: 'Zanubia',
   fullName: 'Zanubia De Pasquale',
-  tagline: 'Engineer, thinker, builder.',
+  tagline: 'Here to learn, enjoy and ask questions.',
   description:
     'Personal site of Zanubia: robotics, graphs, space and the projects I build to figure out what comes next.',
   email: 'zanubiadp@gmail.com',

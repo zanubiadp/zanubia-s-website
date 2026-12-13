@@ -25,10 +25,11 @@ const graph = await buildGraph();
   />
 
   <!-- The map: interests, projects and posts as one connected graph -->
+  <!-- Add credits= Video: visualhub · Pixabay-->
   <PinSection id="map" bg="var(--bg)" video="/videos/map.mp4">
     <div class="container band">
       <p class="eyebrow">The map</p>
-      <h2 class="h2">What I'm exploring</h2>
+      <h2 class="h2">My web space at a glance</h2>
       <p class="lead">Everything here is connected. Each project and post hangs off the ideas it explores.</p>
       <div class="graph">
         <KnowledgeGraph client:visible nodes={graph.nodes} links={graph.links} />
@@ -58,41 +59,19 @@ const graph = await buildGraph();
     gradient="radial-gradient(120% 90% at 80% 80%, #5b2d8e 0%, #0d0a17 55%, #000 100%)"
   />
 
-  <PinSection bg="var(--bg-alt)" video="/videos/projects-list.mp4">
-    <div class="container band">
-      <div class="row">
-        <div>
-          <p class="eyebrow">Projects</p>
-          <h2 class="h2">Things I build</h2>
-          <p class="lead">To understand how things work, and to find out what I want to do next.</p>
-        </div>
-        <a class="btn btn-ghost" href="/projects/">All projects</a>
-      </div>
-      {featured.length ? (
-        <div class="grid spaced">{featured.map((p) => <ProjectCard project={p} />)}</div>
-      ) : (
-        <p class="empty spaced">First projects coming soon.</p>
-      )}
-    </div>
-  </PinSection>
 
-  <PinSection id="blog" bg="var(--bg)" video="/videos/blog.mp4">
-    <div class="container band-top">
-      <div class="row">
-        <div>
-          <p class="eyebrow">Latest posts</p>
-          <h2 class="h2">Blog &amp; notes</h2>
-          <p class="lead">Robotics, graphs, space, and whatever I'm learning right now.</p>
-        </div>
-        <a class="btn btn-ghost" href="/blog/">All posts</a>
-      </div>
-    </div>
-    {posts.length ? (
-      <div class="scroller no-scrollbar spaced">{posts.map((p) => <PostCard post={p} compact />)}</div>
-    ) : (
-      <div class="container"><p class="empty spaced">First posts coming soon.</p></div>
-    )}
-  </PinSection>
+  <StickySection
+    title="Writing"
+    subtitle="Where I jot down ideas and reason about the world."
+    ctaText="Wanna read?"
+    ctaHref="/blog/"
+    align="left"
+    video="/videos/blog.mp4"
+    credits="Video: stefaniejockschat · Pixabay"
+    gradient="radial-gradient(120% 90% at 80% 80%, #5b2d8e 0%, #0d0a17 55%, #000 100%)"
+  />
+
+
 
   {site.cvChatUrl && (
     <StickySection
