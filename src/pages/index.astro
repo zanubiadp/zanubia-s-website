@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import StickySection from '../components/StickySection.astro';
+import PinSection from '../components/PinSection.astro';
 import PostCard from '../components/PostCard.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import KnowledgeGraph from '../components/islands/KnowledgeGraph.jsx';
@@ -24,8 +25,8 @@ const graph = await buildGraph();
   />
 
   <!-- The map: interests, projects and posts as one connected graph -->
-  <section class="band" id="map">
-    <div class="container">
+  <PinSection id="map" bg="var(--bg)">
+    <div class="container band">
       <p class="eyebrow">The map</p>
       <h2 class="h2">What I'm exploring</h2>
       <p class="lead">Everything here is connected. Each project and post hangs off the ideas it explores.</p>
@@ -33,7 +34,7 @@ const graph = await buildGraph();
         <KnowledgeGraph client:visible nodes={graph.nodes} links={graph.links} />
       </div>
     </div>
-  </section>
+  </PinSection>
 
   <StickySection
     title="Experience"
@@ -57,8 +58,8 @@ const graph = await buildGraph();
     gradient="radial-gradient(120% 90% at 80% 80%, #5b2d8e 0%, #0d0a17 55%, #000 100%)"
   />
 
-  <section class="band band-alt">
-    <div class="container">
+  <PinSection bg="var(--bg-alt)">
+    <div class="container band">
       <div class="row">
         <div>
           <p class="eyebrow">Projects</p>
@@ -73,10 +74,10 @@ const graph = await buildGraph();
         <p class="empty spaced">First projects coming soon.</p>
       )}
     </div>
-  </section>
+  </PinSection>
 
-  <section class="band" id="blog">
-    <div class="container">
+  <PinSection id="blog" bg="var(--bg)">
+    <div class="container band-top">
       <div class="row">
         <div>
           <p class="eyebrow">Latest posts</p>
@@ -91,7 +92,7 @@ const graph = await buildGraph();
     ) : (
       <div class="container"><p class="empty spaced">First posts coming soon.</p></div>
     )}
-  </section>
+  </PinSection>
 
   {site.cvChatUrl && (
     <StickySection
@@ -105,26 +106,28 @@ const graph = await buildGraph();
     />
   )}
 
-  <section class="band contact">
-    <div class="container center">
-      <h2 class="h2">Get in touch</h2>
-      <p class="lead">Happy to talk about projects, collaborations, or just say hi.</p>
-      <div class="actions">
-        <a class="btn btn-primary" href={`mailto:${site.email}`}>Send me an email</a>
-        <a class="btn btn-ghost" href={site.links.linkedin} target="_blank" rel="noopener">LinkedIn</a>
-      </div>
+  <StickySection
+    id="contact"
+    title="Get in touch"
+    subtitle="Happy to talk about projects, collaborations, or just say hi."
+    gradient="#1d1d1f"
+    trail={false}
+  >
+    <div class="actions">
+      <a class="btn btn-on-media" href={`mailto:${site.email}`}>Send me an email</a>
+      <a class="btn btn-on-media" href={site.links.linkedin} target="_blank" rel="noopener">Connect on LinkedIn</a>
     </div>
-  </section>
+  </StickySection>
 </Base>
 
 <style>
   .graph { margin-top: 2.5rem; border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1rem 1.25rem; background: var(--bg-alt); }
   .row { display: flex; justify-content: space-between; align-items: flex-end; gap: 1.5rem; flex-wrap: wrap; }
   .spaced { margin-top: 2.5rem; }
-  .scroller {
+  .scroller { margin-bottom: clamp(3rem, 7vw, 6rem);
     display: flex; gap: 1.25rem; overflow-x: auto; scroll-snap-type: x mandatory;
     padding: 0.5rem max(var(--pad-x), calc((100vw - var(--max)) / 2 + var(--pad-x))) 1rem;
   }
-  .center { text-align: center; display: flex; flex-direction: column; align-items: center; }
+  .band-top { padding-top: clamp(4rem, 9vw, 8rem); }
   .actions { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; margin-top: 2.25rem; }
 </style>

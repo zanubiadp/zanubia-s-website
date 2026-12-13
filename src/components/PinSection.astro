@@ -1,0 +1,93 @@
+---
+/**
+ * The scroll effect used by every home-page section with its own background.
+ *
+ * 1. Entering: the content starts a little below its place and glides into it
+ *    as the section reaches the top of the screen.
+ * 2. Leaving: the background stays pinned while the content scrolls up and away;
+ *    only after the content has gone does the background scroll off.
+ * Scrolling up plays the same thing in reverse, because the motion is tied to the
+ * scroll position, not to a one-off animation.
+ *
+ * Background: a video or image from /public (falls back to `bg` if the file is
+ * missing), or any CSS background in `bg` (colour, gradient, var(--bg-alt)...).
+ */
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+
+interface Props {
+  bg?: string;
+  video?: string;
+  image?: string;
+  credits?: string;
+  /** 'media' = light text for dark/video backgrounds; 'theme' = follows light/dark mode */
+  tone?: 'media' | 'theme';
+  id?: string;
+  /** Centre the content vertically in the first screen */
+  center?: boolean;
+  /** Keep the background pinned for one extra screen after the content leaves (off for the last section) */
+  trail?: boolean;
+}
+const { bg = 'var(--bg)', video, image, credits, tone = 'theme', id, center = true, trail = true } = Astro.props;
+const inPublic = (p?: string) => !!p && existsSync(join(process.cwd(), 'public', p));
+const hasVideo = inPublic(video);
+const hasImage = !hasVideo && inPublic(image);
+const isMedia = hasVideo || hasImage;
+---
+<section class:list={['pin', tone, { trail }]} id={id} data-pin>
+  <div class="pin-bg-track" aria-hidden="true">
+    <div class="pin-bg" style={`background:${bg}`}>
+      {hasVideo && <video autoplay loop muted playsinline preload="metadata"><source src={video} type="video/mp4" /></video>}
+      {hasImage && <img src={image} alt="" loading="lazy" />}
+      {isMedia && <div class="shade" />}
+      {credits && isMedia && <p class="credits">{credits}</p>}
+    </div>
+  </div>
+  <div class:list={['pin-content', { center }]} data-pin-content>
+    <slot />
+  </div>
+</section>
+
+<script>
+  // Tie the entry glide to scroll position. Runs once per page, for all sections.
+  const OFFSET = 0.14; // how far below its place the content starts, as a fraction of the screen
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const items = [...document.querySelectorAll<HTMLElement>('[data-pin]')].map((s) => ({
+    section: s,
+    content: s.querySelector<HTMLElement>('[data-pin-content]')!,
+  }));
+  let queued = false;
+  function update() {
+    queued = false;
+    const vh = window.innerHeight;
+    for (const { section, content } of items) {
+      const top = section.getBoundingClientRect().top;
+      // p = 1 when the section's top is at the bottom of the screen, 0 when it reaches the top
+      const p = Math.min(1, Math.max(0, top / vh));
+      content.style.transform = p ? `translate3d(0, ${(p * OFFSET * vh).toFixed(1)}px, 0)` : '';
+      content.style.opacity = p ? String(1 - p * 0.5) : '';
+    }
+  }
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+  if (!reduced && items.length) {
+    addEventListener('scroll', queue, { passive: true });
+    addEventListener('resize', queue);
+    update();
+  }
+</script>
+
+<style>
+  /* Total height = content + one screen: the extra screen is where the pinned
+     background stays visible after the content has scrolled away. */
+  .pin { position: relative; isolation: isolate; }
+  .pin.trail { padding-bottom: 100vh; }
+  .pin-bg-track { position: absolute; inset: 0; z-index: -1; }
+  .pin-bg { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+  .pin-bg video, .pin-bg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .shade { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,0.15), rgba(0,0,0,0.5)); }
+  .credits { position: absolute; bottom: 1rem; left: 1rem; font-size: 0.6875rem; color: rgba(255,255,255,0.35); }
+  .pin-content { min-height: 100vh; will-change: transform, opacity; }
+  .pin-content.center { display: flex; flex-direction: column; justify-content: center; }
+  .media { color: #f5f5f7; }
+  @media (prefers-reduced-motion: reduce) { .pin.trail { padding-bottom: 0; } }
+</style>
