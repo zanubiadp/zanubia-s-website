@@ -2,8 +2,8 @@
    One neutral theme. Colours are deliberately few: neutrals + one accent + one fresh secondary.
    The nav and footer are "liquid glass" and adapt to whatever is underneath (see Base.astro). */
 :root {
-  --font: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', 'Segoe UI',
-    system-ui, sans-serif;
+  /* Google Sans Flex (open source, OFL), self-hosted via @fontsource-variable; weights 1-1000 */
+  --font: 'Google Sans Flex Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
   --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
   --bg: #ffffff;
